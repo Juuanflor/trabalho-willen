@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id       Int       @id @default(autoincrement())
+  nome     String
+  produtos Produto[]
+}
+
+model Produto {
+  id             Int       @id @default(autoincrement())
+  nome           String
+  preco          Float
+  leitorNome     String?
+  leitorTelefone String?
+  dataDevolucao  String?
+  categoriaId    Int
+  categoria      Categoria @relation(fields: [categoriaId], references: [id])
+  createdAt      DateTime  @default(now())
+}

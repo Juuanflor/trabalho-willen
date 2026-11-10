@@ -1,0 +1,10 @@
+# Documentação do Uso de Inteligência Artificial
+
+O uso de Inteligência Artificial assistida orientou a arquitetura, a prototipagem rápida e a depuração do ambiente de desenvolvimento.
+
+| Problema / Requisito | Prompts Utilizados | Refinamento (Iterações) | Decisão de Engenharia |
+| :--- | :--- | :--- | :--- |
+| **Orquestração com Docker e PostgreSQL** | *"Escreva um arquivo 'docker-compose.yml' otimizado para um ambiente de desenvolvimento local com PostgreSQL 15, credenciais e volume."* | O contêiner subiu de primeira, mas foi necessário ajustar o mapeamento de portas para `5432:5432`. | Aprovado por garantir paridade entre os ambientes da dupla sem instalar o Postgres localmente. |
+| **Modelagem de Banco via Prisma ORM** | *"Gere o schema.prisma para as entidades Produto e Categoria com relacionamento 1:N."* | A versão inicial usou Prisma v8. Ajustamos o comando para fixar o Prisma v5 conforme limite de dependências do ambiente. | Aprovado pela segurança de tipos, controle de migrações e facilidade de integração com Express. |
+| **Rotas da API RESTful no Express** | *"Crie uma API RESTful no Express para as entidades Categoria e Produto com métodos CRUD e tratamento de erros com try/catch."* | Separamos o código inicial de arquivo único em rotas e controllers dedicados para seguir a arquitetura pedida. | Aprovado pela modularidade, facilidade de manutenção e semântica de respostas HTTP (201, 404, 500). |
+| **Interface Frontend Interativa** | *"Atuando como desenvolvedor Frontend, crie um painel visual responsivo em HTML/CSS/JS para consumir a API REST via Fetch API."* | Ajustamos o CSS para um tema moderno de biblioteca/gestão e incluímos tratamento de limpeza de formulários. | Aprovado por ser leve, não exigir builds complexos e entregar consumo limpo das rotas REST. |
