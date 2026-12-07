@@ -17,6 +17,7 @@
       --danger-bg: #fef2f2;
       --warning: #f59e0b;
       --success: #10b981;
+      --info: #2563eb;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -46,7 +47,6 @@
     .btn:hover { background-color: var(--primary-hover); }
     .btn-cancel { background-color: var(--text-muted); display: none; }
 
-    /* Barra de Busca e Filtros */
     .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
     .filter-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
     .filter-btn { background: white; color: var(--text-muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
@@ -63,6 +63,10 @@
     .badge-atraso { background: var(--danger); color: white; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
 
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-lend { background-color: var(--info); color: white; border: 1px solid var(--info); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .btn-lend:hover { background-color: #1d4ed8; }
+    .btn-return { background-color: var(--success); color: white; border: 1px solid var(--success); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .btn-return:hover { background-color: #059669; }
     .btn-edit { background-color: transparent; color: var(--warning); border: 1px solid var(--warning); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
     .btn-edit:hover { background-color: var(--warning); color: white; }
     .btn-delete { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
@@ -103,7 +107,7 @@
     </div>
 
     <!-- Bloco de Livros & Empréstimos -->
-    <div class="card">
+    <div class="card" id="card-formulario">
       <h2 id="form-livro-titulo">Cadastrar / Emprestar Livro</h2>
       <form id="form-produto">
         <input type="hidden" id="prod-id">
@@ -169,7 +173,6 @@
       document.getElementById('total-produtos').innerText = produtosCache.length;
       document.getElementById('total-emprestados').innerText = qtdEmprestados;
 
-      // Renderizar Categorias
       const listaCat = document.getElementById('lista-categorias');
       const selectCat = document.getElementById('prod-categoria');
       listaCat.innerHTML = '';
@@ -225,11 +228,16 @@
           ? `👤 <strong>Emprestado para:</strong> ${prod.leitorNome} (${prod.leitorTelefone || 'Sem Tel'}) | 📅 <strong>Devolução até:</strong> ${formatarDataBR(prod.dataDevolucao)} ${badgeAtraso}`
           : '🟢 <em>Disponível na Biblioteca</em>';
 
+        const btnAcaoPrincipal = estaEmprestado
+          ? `<button class="btn-return" onclick="devolverLivro(${prod.id})">Devolver</button>`
+          : `<button class="btn-lend" onclick="prepararEmprestimo(${prod.id})">Emprestar</button>`;
+
         listaProd.innerHTML += `
           <li class="${atrasado ? 'atrasado' : ''}">
             <div class="item-header">
               <span><strong>${prod.nome}</strong> - R$ ${prod.preco.toFixed(2)} <em>(${catNome})</em></span>
               <div class="actions">
+                ${btnAcaoPrincipal}
                 <button class="btn-edit" onclick="prepararEdicao(${prod.id})">Editar</button>
                 <button class="btn-delete" onclick="deletarProduto(${prod.id})">Excluir</button>
               </div>
@@ -242,7 +250,6 @@
       });
     }
 
-    // Submit de Categoria
     document.getElementById('form-categoria').addEventListener('submit', async (e) => {
       e.preventDefault();
       const nome = document.getElementById('cat-nome').value;
@@ -266,7 +273,6 @@
       carregarDados();
     }
 
-    // Submit de Livro (Cadastrar ou Editar)
     document.getElementById('form-produto').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('prod-id').value;
@@ -279,23 +285,35 @@
 
       const payload = { nome, preco, categoriaId, leitorNome, leitorTelefone, dataDevolucao };
 
-      if (id) {
-        await fetch(`/produtos/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } else {
-        await fetch('/produtos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+      const res = id
+        ? await fetch(`/produtos/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+        : await fetch('/produtos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert("Erro ao salvar no servidor: " + (err.error || "Verifique o terminal"));
+        return;
       }
 
       limparEdicao();
       carregarDados();
     });
+
+    function prepararEmprestimo(id) {
+      prepararEdicao(id);
+      document.getElementById('form-livro-titulo').innerText = "Emprestar Livro: " + document.getElementById('prod-nome').value;
+      document.getElementById('btn-salvar-prod').innerText = "Confirmar Empréstimo";
+      document.getElementById('card-formulario').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('prod-leitor-nome').focus();
+    }
 
     function prepararEdicao(id) {
       const prod = produtosCache.find(p => p.id === id);
@@ -326,6 +344,13 @@
       document.getElementById('form-livro-titulo').innerText = "Cadastrar / Emprestar Livro";
       document.getElementById('btn-salvar-prod').innerText = "Salvar Registro";
       document.getElementById('btn-cancelar-edit').style.display = "none";
+    }
+
+    async function devolverLivro(id) {
+      if (confirm("Confirmar a devolução deste livro para a biblioteca?")) {
+        await fetch(`/produtos/${id}/devolver`, { method: 'PATCH' });
+        carregarDados();
+      }
     }
 
     async function deletarProduto(id) {
