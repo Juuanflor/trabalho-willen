@@ -14,39 +14,55 @@
       --text: #0f172a;
       --text-muted: #64748b;
       --danger: #ef4444;
+      --danger-bg: #fef2f2;
       --warning: #f59e0b;
+      --success: #10b981;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 30px 20px; }
     
-    header { max-width: 1100px; margin: 0 auto 30px auto; text-align: center; }
+    header { max-width: 1150px; margin: 0 auto 30px auto; text-align: center; }
     header h1 { font-size: 2.2rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
     header p { color: var(--text-muted); font-size: 1rem; }
 
-    .stats-container { max-width: 1100px; margin: 0 auto 25px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .stats-container { max-width: 1150px; margin: 0 auto 25px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
     .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 18px; border-radius: 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .stat-card h3 { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
     .stat-card p { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .stat-card.emprestados p { color: var(--warning); }
 
-    .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 25px; }
-    .card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .container { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.6fr; gap: 25px; }
+    @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card-bg); border: 1px solid var(--border); padding: 24px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); height: fit-content; }
     .card h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 18px; color: var(--text); border-bottom: 2px solid var(--bg); padding-bottom: 8px; }
 
     form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-    input, select { padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; outline: none; transition: 0.2s; }
+    input, select { padding: 11px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; outline: none; transition: 0.2s; }
     input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,58,138,0.1); }
     
     .btn { background-color: var(--primary); color: white; padding: 12px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .btn:hover { background-color: var(--primary-hover); }
     .btn-cancel { background-color: var(--text-muted); display: none; }
+
+    /* Barra de Busca e Filtros */
+    .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .filter-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn { background: white; color: var(--text-muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
     
     ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
     li { background: #f8fafc; padding: 14px 16px; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); }
-    .item-header { display: flex; justify-content: space-between; align-items: center; }
+    li.cat-item { flex-direction: row; justify-content: space-between; align-items: center; }
+    li.atrasado { background: var(--danger-bg); border-color: #fca5a5; }
+
+    .item-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .item-details { font-size: 0.88rem; color: var(--text-muted); background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px dashed var(--border); }
     
-    .actions { display: flex; gap: 8px; }
+    .badge-atraso { background: var(--danger); color: white; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn-edit { background-color: transparent; color: var(--warning); border: 1px solid var(--warning); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
     .btn-edit:hover { background-color: var(--warning); color: white; }
     .btn-delete { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
@@ -68,6 +84,10 @@
     <div class="stat-card">
       <h3>Livros Cadastrados</h3>
       <p id="total-produtos">0</p>
+    </div>
+    <div class="stat-card emprestados">
+      <h3>Livros Emprestados</h3>
+      <p id="total-emprestados">0</p>
     </div>
   </div>
 
@@ -95,17 +115,44 @@
         
         <input type="text" id="prod-leitor-nome" placeholder="Nome de quem pegou (Opcional)">
         <input type="tel" id="prod-leitor-telefone" placeholder="Telefone do Leitor (Ex: 49 99999-9999)">
-        <input type="date" id="prod-data-devolucao" placeholder="Data limite de devolução">
+        <input type="date" id="prod-data-devolucao" title="Data limite de devolução">
 
         <button type="submit" id="btn-salvar-prod" class="btn">Salvar Registro</button>
         <button type="button" id="btn-cancelar-edit" class="btn btn-cancel" onclick="limparEdicao()">Cancelar Edição</button>
       </form>
+
+      <!-- Barra de Busca e Filtro -->
+      <div class="filter-bar">
+        <input type="text" id="campo-busca" placeholder="🔍 Buscar por título do livro ou nome do leitor..." oninput="renderizarLivros()">
+        <div class="filter-buttons">
+          <button type="button" class="filter-btn active" onclick="mudarFiltro('todos', this)">Todos</button>
+          <button type="button" class="filter-btn" onclick="mudarFiltro('disponiveis', this)">Disponíveis</button>
+          <button type="button" class="filter-btn" onclick="mudarFiltro('emprestados', this)">Emprestados</button>
+        </div>
+      </div>
+
       <ul id="lista-produtos"></ul>
     </div>
   </div>
 
   <script>
     let produtosCache = [];
+    let filtroAtual = 'todos';
+
+    function verificarAtraso(dataDevolucao) {
+      if (!dataDevolucao) return false;
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const [ano, mes, dia] = dataDevolucao.split('-');
+      const dataLimite = new Date(ano, mes - 1, dia);
+      return dataLimite < hoje;
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return 'N/A';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
 
     async function carregarDados() {
       const [resCat, resProd] = await Promise.all([
@@ -116,8 +163,11 @@
       const categorias = await resCat.json();
       produtosCache = await resProd.json();
 
+      const qtdEmprestados = produtosCache.filter(p => p.leitorNome && p.leitorNome.trim() !== '').length;
+
       document.getElementById('total-categorias').innerText = categorias.length;
       document.getElementById('total-produtos').innerText = produtosCache.length;
+      document.getElementById('total-emprestados').innerText = qtdEmprestados;
 
       // Renderizar Categorias
       const listaCat = document.getElementById('lista-categorias');
@@ -126,19 +176,57 @@
       selectCat.innerHTML = '<option value="">Selecione uma Categoria...</option>';
 
       categorias.forEach(cat => {
-        listaCat.innerHTML += `<li><strong>${cat.nome}</strong></li>`;
+        listaCat.innerHTML += `
+          <li class="cat-item">
+            <span><strong>${cat.nome}</strong> <small style="color: var(--text-muted)">(${cat.produtos.length} livros)</small></span>
+            <button class="btn-delete" onclick="deletarCategoria(${cat.id})">Excluir</button>
+          </li>
+        `;
         selectCat.innerHTML += `<option value="${cat.id}">${cat.nome}</option>`;
       });
 
-      // Renderizar Livros/Produtos
+      renderizarLivros();
+    }
+
+    function mudarFiltro(novoFiltro, botao) {
+      filtroAtual = novoFiltro;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      botao.classList.add('active');
+      renderizarLivros();
+    }
+
+    function renderizarLivros() {
+      const termo = document.getElementById('campo-busca').value.toLowerCase();
       const listaProd = document.getElementById('lista-produtos');
       listaProd.innerHTML = '';
-      produtosCache.forEach(prod => {
+
+      const filtrados = produtosCache.filter(prod => {
+        const estaEmprestado = prod.leitorNome && prod.leitorNome.trim() !== '';
+        if (filtroAtual === 'disponiveis' && estaEmprestado) return false;
+        if (filtroAtual === 'emprestados' && !estaEmprestado) return false;
+
+        const bateTitulo = prod.nome.toLowerCase().includes(termo);
+        const bateLeitor = prod.leitorNome && prod.leitorNome.toLowerCase().includes(termo);
+        return bateTitulo || bateLeitor;
+      });
+
+      if (filtrados.length === 0) {
+        listaProd.innerHTML = '<li style="text-align:center; color: var(--text-muted);">Nenhum livro encontrado para este filtro.</li>';
+        return;
+      }
+
+      filtrados.forEach(prod => {
         const catNome = prod.categoria ? prod.categoria.nome : 'Sem Categoria';
-        const leitorInfo = prod.leitorNome ? `👤 <strong>Emprestado para:</strong> ${prod.leitorNome} (${prod.leitorTelefone || 'Sem Tel'}) | 📅 <strong>Devolução até:</strong> ${prod.dataDevolucao || 'N/A'}` : '🟢 <em>Disponível na Biblioteca</em>';
+        const estaEmprestado = prod.leitorNome && prod.leitorNome.trim() !== '';
+        const atrasado = estaEmprestado && verificarAtraso(prod.dataDevolucao);
+
+        const badgeAtraso = atrasado ? '<span class="badge-atraso">EM ATRASO</span>' : '';
+        const leitorInfo = estaEmprestado
+          ? `👤 <strong>Emprestado para:</strong> ${prod.leitorNome} (${prod.leitorTelefone || 'Sem Tel'}) | 📅 <strong>Devolução até:</strong> ${formatarDataBR(prod.dataDevolucao)} ${badgeAtraso}`
+          : '🟢 <em>Disponível na Biblioteca</em>';
 
         listaProd.innerHTML += `
-          <li>
+          <li class="${atrasado ? 'atrasado' : ''}">
             <div class="item-header">
               <span><strong>${prod.nome}</strong> - R$ ${prod.preco.toFixed(2)} <em>(${catNome})</em></span>
               <div class="actions">
@@ -166,6 +254,17 @@
       document.getElementById('cat-nome').value = '';
       carregarDados();
     });
+
+    async function deletarCategoria(id) {
+      if (!confirm("Deseja excluir esta categoria?")) return;
+      const res = await fetch(`/categorias/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || "Erro ao excluir categoria.");
+        return;
+      }
+      carregarDados();
+    }
 
     // Submit de Livro (Cadastrar ou Editar)
     document.getElementById('form-produto').addEventListener('submit', async (e) => {
